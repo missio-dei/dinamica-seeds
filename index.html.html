@@ -1,0 +1,157 @@
+<!doctype html><html><head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+    <style>body{margin:0;padding:16px;box-sizing:border-box;font-family:system-ui,sans-serif;}</style>
+    </head><body><div class="min-h-screen bg-gradient-to-br from-green-950 via-green-800 to-emerald-700 flex items-center justify-center p-4 font-sans">
+  <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <div class="h-2 bg-slate-200">
+      <div id="barra" class="h-2 bg-green-700 transition-all duration-500" style="width:0%"></div>
+    </div>
+    <div id="app" class="p-8 min-h-[460px] flex flex-col"></div>
+  </div>
+</div>
+
+<script>
+  const perguntas = [
+    { titulo: "Criação", texto: "Quando você contempla a beleza da criação, você costuma parar para louvar a Deus por isso?" },
+    { titulo: "Gratidão", texto: "Você costuma lembrar das bênçãos que Deus já te deu e agradecê-lo por isso?" },
+    { titulo: "Prioridade de tempo", texto: "Você mantém o seu tempo de oração, Palavra, comunhão ou serviço sem deixar que afazeres e distrações tirem isso da rotina?" },
+    { titulo: "Adoração fora do templo", texto: "Você tem o hábito de conversar sobre o Senhor ou adorá-lo junto com irmãos, amigos, namorado(a) ou cônjuge fora do ambiente da igreja?" },
+    { titulo: "Confiança na prova", texto: "Diante de provações e adversidades, você consegue adorar e confiar em Deus em vez de murmurar?" },
+    { titulo: "Frustração e consolo", texto: "Quando sonhos ou expectativas são frustrados, você acha consolo no Senhor em vez de esfriar na fé?" },
+    { titulo: "Testemunho", texto: "Se alguém olhasse para a sua vida de adoração hoje, exatamente como ela está, você daria um bom testemunho?" },
+    { titulo: "Postura na oração", texto: "Nas suas orações, o foco de contemplar e exaltar a Deus costuma ser maior do que o de pedir ou até mesmo cobrar coisas?" },
+    { titulo: "Desejo pela eternidade", texto: "A ideia de que na eternidade viveremos para adorar ao Senhor te anima e gera expectativa de encontrá-lo, em vez de parecer algo sem graça e entediante?" },
+    { titulo: "Reflexo do céu hoje", texto: "Considerando que na eternidade viveremos para adorar a Deus, a sua rotina hoje já mostra pelo menos um reflexo disso? Ou seja, você já tenta viver aquilo que viverá na eternidade?" }
+  ];
+
+  const total = perguntas.length;
+  let respostas = [];
+  let atual = -1; // -1 = tela inicial
+
+  const app = document.getElementById('app');
+  const barra = document.getElementById('barra');
+
+  function setProgresso(pct) {
+    barra.style.width = pct + '%';
+  }
+
+  function telaInicial() {
+    setProgresso(0);
+    app.innerHTML = `
+      <div class="text-5xl">🌿</div>
+      <p class="uppercase tracking-widest text-green-700 text-sm font-semibold mt-3">Conexão Jovem · Seeds · Dinâmica</p>
+      <h1 class="text-3xl font-extrabold text-slate-900 mt-2 leading-tight">Mapeando sua vida de adoração</h1>
+      <p class="mt-4 text-slate-600">Responda as 10 perguntas para saber o quão presente essa disciplina espiritual é em sua vida.</p>
+      <div class="mt-6 rounded-2xl bg-green-50 border-l-4 border-green-700 p-5 text-slate-700 space-y-2 text-sm">
+        <p class="font-bold text-green-800">🍃 Regras da dinâmica</p>
+        <p>● Começamos das perguntas mais fáceis para as mais difíceis.</p>
+        <p>● É <strong>INDIVIDUAL</strong>, não é para observar o teste dos outros e nem julgar seus irmãos.</p>
+        <p>● Não é pra responder “talvez”: seja o vosso sim, sim, e o vosso não, não. Respondam com coragem e sinceridade!</p>
+      </div>
+      <div class="mt-auto pt-8">
+        <button id="comecar" class="w-full py-4 rounded-xl bg-green-700 text-white font-bold text-lg hover:bg-green-800 transition">🌱 Começar</button>
+      </div>`;
+    document.getElementById('comecar').addEventListener('click', () => { atual = 0; telaPergunta(); });
+  }
+
+  function telaPergunta() {
+    const p = perguntas[atual];
+    const selecionada = respostas[atual];
+    setProgresso(((atual) / total) * 100);
+
+    app.innerHTML = `
+      <div class="flex items-center justify-between text-sm text-slate-500 font-semibold">
+        <span>Pergunta ${atual + 1} de ${total}</span>
+        <span class="uppercase tracking-wider text-green-700">🙏 ${p.titulo}</span>
+      </div>
+      <p class="mt-6 text-xl md:text-2xl font-bold text-slate-900 leading-snug">${p.texto}</p>
+      <p class="mt-2 text-sm text-slate-400">(Sim / Não)</p>
+
+      <div class="grid grid-cols-2 gap-4 mt-8">
+        <button data-v="sim" class="resp py-5 rounded-2xl border-2 text-lg font-extrabold transition
+          ${selecionada === 'sim' ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-emerald-500 text-emerald-700 hover:bg-emerald-50'}">Sim</button>
+        <button data-v="nao" class="resp py-5 rounded-2xl border-2 text-lg font-extrabold transition
+          ${selecionada === 'nao' ? 'bg-rose-600 border-rose-600 text-white' : 'border-rose-500 text-rose-700 hover:bg-rose-50'}">Não</button>
+      </div>
+
+      <div class="mt-auto pt-8 flex justify-between">
+        <button id="voltar" class="px-4 py-2 rounded-lg text-slate-600 font-semibold hover:bg-slate-100">← Voltar</button>
+        <span class="text-slate-400 text-sm self-center">${selecionada ? 'Clique em Sim ou Não para avançar' : ''}</span>
+      </div>`;
+
+    document.getElementById('voltar').addEventListener('click', () => {
+      if (atual === 0) telaInicial();
+      else { atual--; telaPergunta(); }
+    });
+
+    app.querySelectorAll('.resp').forEach(btn => {
+      btn.addEventListener('click', () => {
+        respostas[atual] = btn.dataset.v;
+        setTimeout(() => {
+          if (atual < total - 1) { atual++; telaPergunta(); }
+          else { atual = total; telaResultado(); }
+        }, 250);
+      });
+    });
+  }
+
+  function zonaDe(nao) {
+    if (nao <= 2) return {
+      cor: 'bg-emerald-100 border-emerald-500 text-emerald-800',
+      emoji: '🟢', nome: 'Tá indo bem!',
+      texto: 'A adoração já faz parte de quem você é. Só cuidado pra não entrar no piloto automático, mantenha a chama acesa por meio dessa disciplina espiritual.'
+    };
+    if (nao <= 5) return {
+      cor: 'bg-yellow-100 border-yellow-500 text-yellow-800',
+      emoji: '🟡', nome: 'Luz Amarela',
+      texto: 'Você até adora em certos momentos, mas não mantém constância a depender das circunstâncias (falta de tempo, frustração, correria ou quando tá fora da igreja). Hora de calibrar seu coração.'
+    };
+    if (nao <= 8) return {
+      cor: 'bg-orange-100 border-orange-500 text-orange-800',
+      emoji: '🟠', nome: 'Luz Laranja',
+      texto: 'Alerta de desconexão! Talvez a sua relação com Deus esteja mais reativa a quando as coisas vão bem, utilitária ou restrita a momentos específicos. Hora de arrependimento e retomar seu relacionamento com Ele.'
+    };
+    return {
+      cor: 'bg-red-100 border-red-500 text-red-800',
+      emoji: '🔴', nome: 'Sinal Vermelho',
+      texto: 'Ponto de Ruptura / Urgência: hora de despertar urgente, algo no coração precisa ser realinhado com o Senhor. A boa notícia? É que podemos começar essa jornada agora no CJ!'
+    };
+  }
+
+  function telaResultado() {
+    setProgresso(100);
+    const nao = respostas.filter(r => r === 'nao').length;
+    const z = zonaDe(nao);
+
+    const bolinhas = respostas.map((r, i) => `
+      <div class="flex flex-col items-center gap-1">
+        <span class="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold ${r === 'sim' ? 'bg-emerald-600' : 'bg-rose-600'}">${i + 1}</span>
+        <span class="text-xs text-slate-500">${r === 'sim' ? 'Sim' : 'Não'}</span>
+      </div>`).join('');
+
+    app.innerHTML = `
+      <p class="uppercase tracking-widest text-green-700 text-sm font-semibold">🏆 Resultado final</p>
+      <h2 class="text-3xl font-extrabold text-slate-900 mt-2">${z.emoji} ${z.nome}</h2>
+      <p class="mt-1 text-slate-500">${nao} "NÃO" de ${total}</p>
+
+      <div class="mt-6 rounded-2xl border-2 p-5 ${z.cor}">
+        <p class="leading-relaxed">${z.texto}</p>
+      </div>
+
+      <p class="mt-8 text-sm font-bold text-slate-600 uppercase tracking-wide">Suas respostas</p>
+      <div class="mt-3 grid grid-cols-5 gap-3">${bolinhas}</div>
+
+      <div class="mt-auto pt-8">
+        <button id="refazer" class="w-full py-3 rounded-xl border-2 border-green-700 text-green-800 font-bold hover:bg-green-50 transition">🔄 Refazer a dinâmica</button>
+      </div>`;
+
+    document.getElementById('refazer').addEventListener('click', () => {
+      respostas = [];
+      atual = -1;
+      telaInicial();
+    });
+  }
+
+  telaInicial();
+</script></body></html>
